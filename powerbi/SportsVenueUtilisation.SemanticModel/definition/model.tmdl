@@ -1,0 +1,14 @@
+model Model
+	culture: en-AU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AU
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table DimDate
+ref table DimVenue
+ref table DimProgram
+ref table FactSessionCapacity
+ref table FactAttendance
+ref table _Measures

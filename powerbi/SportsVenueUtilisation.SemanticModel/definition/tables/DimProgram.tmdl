@@ -1,0 +1,19 @@
+table DimProgram
+
+	column ProgramKey
+		dataType: int64
+		isKey
+		sourceColumn: ProgramKey
+
+	column ProgramName
+		dataType: string
+		sourceColumn: ProgramName
+
+	partition DimProgram = m
+		mode: import
+		source =
+			let
+				Source = Sql.Database("sql-sports-venue-kd01.database.windows.net", "sqldb-sports-venue"),
+				dw_DimProgram = Source{[Schema="dw",Item="DimProgram"]}[Data]
+			in
+				dw_DimProgram

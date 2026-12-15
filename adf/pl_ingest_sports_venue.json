@@ -1,0 +1,179 @@
+{
+  "name": "pl_ingest_sports_venue",
+  "type": "Microsoft.DataFactory/factories/pipelines",
+  "properties": {
+    "description": "Idempotent ingestion of venues, sessions, and attendance CSVs from Azure Blob Storage into Azure SQL staging tables, followed by T-SQL warehouse load (deduplication & cancellation handling).",
+    "activities": [
+      {
+        "name": "Copy_Venues_CSV_to_Stg",
+        "type": "Copy",
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource",
+            "storeSettings": {
+              "type": "AzureBlobStorageReadSettings",
+              "recursive": false
+            },
+            "formatSettings": {
+              "type": "DelimitedTextReadSettings"
+            }
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "preCopyScript": "TRUNCATE TABLE stg.venues;",
+            "writeBehavior": "insert"
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "ds_csv_generic",
+            "type": "DatasetReference",
+            "parameters": {
+              "fileName": "venues.csv"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_sql_generic",
+            "type": "DatasetReference",
+            "parameters": {
+              "schemaName": "stg",
+              "tableName": "venues"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Copy_Sessions_CSV_to_Stg",
+        "type": "Copy",
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource",
+            "storeSettings": {
+              "type": "AzureBlobStorageReadSettings",
+              "recursive": false
+            },
+            "formatSettings": {
+              "type": "DelimitedTextReadSettings"
+            }
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "preCopyScript": "TRUNCATE TABLE stg.sessions;",
+            "writeBehavior": "insert"
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "ds_csv_generic",
+            "type": "DatasetReference",
+            "parameters": {
+              "fileName": "sessions.csv"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_sql_generic",
+            "type": "DatasetReference",
+            "parameters": {
+              "schemaName": "stg",
+              "tableName": "sessions"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Copy_Attendance_CSV_to_Stg",
+        "type": "Copy",
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource",
+            "storeSettings": {
+              "type": "AzureBlobStorageReadSettings",
+              "recursive": false
+            },
+            "formatSettings": {
+              "type": "DelimitedTextReadSettings"
+            }
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "preCopyScript": "TRUNCATE TABLE stg.attendance;",
+            "writeBehavior": "insert"
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "ds_csv_generic",
+            "type": "DatasetReference",
+            "parameters": {
+              "fileName": "attendance.csv"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_sql_generic",
+            "type": "DatasetReference",
+            "parameters": {
+              "schemaName": "stg",
+              "tableName": "attendance"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Exec_Load_Warehouse_SP",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "Copy_Venues_CSV_to_Stg",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Copy_Sessions_CSV_to_Stg",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "Copy_Attendance_CSV_to_Stg",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 0
+        },
+        "linkedServiceName": {
+          "referenceName": "ls_azure_sql",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "storedProcedureName": "[dw].[usp_LoadSportsVenueWarehouse]"
+        }
+      }
+    ]
+  }
+}

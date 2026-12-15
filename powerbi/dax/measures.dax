@@ -1,0 +1,40 @@
+-- ============================================================================
+-- Sports Venue Utilisation — Power BI DAX Measures
+-- Model: Separate FactSessionCapacity & FactAttendance + Shared Dimensions
+--        (DimDate, DimVenue, DimProgram)
+-- ============================================================================
+
+-- 1. Total Attendance (deduplicated, non-cancelled; COALESCE preserves 0-attendance venues)
+Total Attendance =
+COALESCE( SUM( FactAttendance[AttendanceCount] ), 0 )
+
+-- 2. Available Capacity (excludes cancelled sessions where AvailableCapacity = 0)
+Available Capacity =
+COALESCE( SUM( FactSessionCapacity[AvailableCapacity] ), 0 )
+
+-- 3. Scheduled Capacity (includes cancelled sessions for audit comparison)
+Scheduled Capacity =
+COALESCE( SUM( FactSessionCapacity[ScheduledCapacity] ), 0 )
+
+-- 4. Cancelled Sessions
+Cancelled Sessions =
+CALCULATE( COUNTROWS( FactSessionCapacity ), FactSessionCapacity[IsCancelled] = 1 )
+
+-- 5. Utilisation % (fixed star-schema KPI; reconciles 100% to T-SQL)
+Utilisation % =
+DIVIDE( [Total Attendance], [Available Capacity], 0 )
+
+-- 6. Broken Capacity (Direct Join Demo — illustrates fan-trap double counting)
+Broken Capacity (Direct Join Demo) =
+SUMX(
+    FactAttendance,
+    LOOKUPVALUE(
+        FactSessionCapacity[AvailableCapacity],
+        FactSessionCapacity[SessionID],
+        FactAttendance[SessionID]
+    )
+)
+
+-- 7. Broken Utilisation % (Direct Join Demo — artificially deflated KPI)
+Broken Utilisation % (Direct Join Demo) =
+DIVIDE( [Total Attendance], [Broken Capacity (Direct Join Demo)], 0 )

@@ -1,0 +1,29 @@
+/// Star Schema (Constellation) Relationships
+/// FactSessionCapacity and FactAttendance are deliberately kept SEPARATE
+/// and only linked through shared conformed dimensions (DimDate, DimVenue, DimProgram).
+/// Joining FactAttendance directly to FactSessionCapacity creates a 1-to-many fan trap
+/// that repeats each session's capacity once per attendee row.
+
+relationship FactSessionCapacity_DimDate
+	fromColumn: FactSessionCapacity.DateKey
+	toColumn: DimDate.DateKey
+
+relationship FactSessionCapacity_DimVenue
+	fromColumn: FactSessionCapacity.VenueKey
+	toColumn: DimVenue.VenueKey
+
+relationship FactSessionCapacity_DimProgram
+	fromColumn: FactSessionCapacity.ProgramKey
+	toColumn: DimProgram.ProgramKey
+
+relationship FactAttendance_DimDate
+	fromColumn: FactAttendance.DateKey
+	toColumn: DimDate.DateKey
+
+relationship FactAttendance_DimVenue
+	fromColumn: FactAttendance.VenueKey
+	toColumn: DimVenue.VenueKey
+
+relationship FactAttendance_DimProgram
+	fromColumn: FactAttendance.ProgramKey
+	toColumn: DimProgram.ProgramKey

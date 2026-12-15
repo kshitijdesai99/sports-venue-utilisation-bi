@@ -1,0 +1,10 @@
+{
+  "name": "ls_azure_blob",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "type": "AzureBlobStorage",
+    "typeProperties": {
+      "connectionString": "<AZURE_STORAGE_CONNECTION_STRING>"
+    }
+  }
+}

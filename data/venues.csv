@@ -1,0 +1,6 @@
+venue_id,venue_name,venue_type,suburb,default_capacity
+V01,Adelaide Aquatic Centre,Indoor Pool,Adelaide CBD,40
+V02,Parklands Sports Arena,Multi-Purpose Hall,North Adelaide,30
+V03,Glenelg Tennis Hub,Outdoor Courts,Glenelg,16
+V04,Norwood Fitness Studio,Group Studio,Norwood,20
+V05,Port Adelaide Rowing Shed,Waterfront Facility,Port Adelaide,25

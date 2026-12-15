@@ -1,0 +1,47 @@
+table FactAttendance
+
+	column AttendanceKey
+		dataType: int64
+		isKey
+		sourceColumn: AttendanceKey
+
+	column AttendanceID
+		dataType: string
+		sourceColumn: AttendanceID
+
+	column SessionID
+		dataType: string
+		sourceColumn: SessionID
+
+	column MemberID
+		dataType: string
+		sourceColumn: MemberID
+
+	column DateKey
+		dataType: int64
+		sourceColumn: DateKey
+
+	column VenueKey
+		dataType: int64
+		sourceColumn: VenueKey
+
+	column ProgramKey
+		dataType: int64
+		sourceColumn: ProgramKey
+
+	column CheckinTimestamp
+		dataType: dateTime
+		sourceColumn: CheckinTimestamp
+
+	column AttendanceCount
+		dataType: int64
+		sourceColumn: AttendanceCount
+
+	partition FactAttendance = m
+		mode: import
+		source =
+			let
+				Source = Sql.Database("sql-sports-venue-kd01.database.windows.net", "sqldb-sports-venue"),
+				dw_FactAttendance = Source{[Schema="dw",Item="FactAttendance"]}[Data]
+			in
+				dw_FactAttendance

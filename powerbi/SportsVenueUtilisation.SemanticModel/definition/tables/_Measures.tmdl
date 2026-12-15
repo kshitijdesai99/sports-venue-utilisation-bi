@@ -1,0 +1,49 @@
+table _Measures
+
+	/// Clean deduplicated attendance across non-cancelled sessions.
+	/// COALESCE ensures venues with 0 attendance (e.g. V05) display 0 instead of BLANK.
+	measure 'Total Attendance' = COALESCE(SUM(FactAttendance[AttendanceCount]), 0)
+		formatString: #,0
+
+	/// Sum of capacity for active (non-cancelled) sessions only.
+	/// FactSessionCapacity[AvailableCapacity] is set to 0 when IsCancelled = 1 in T-SQL.
+	measure 'Available Capacity' = COALESCE(SUM(FactSessionCapacity[AvailableCapacity]), 0)
+		formatString: #,0
+
+	/// Total originally scheduled capacity (including cancelled sessions) for audit visibility.
+	measure 'Scheduled Capacity' = COALESCE(SUM(FactSessionCapacity[ScheduledCapacity]), 0)
+		formatString: #,0
+
+	/// Count of cancelled sessions excluded from Available Capacity.
+	measure 'Cancelled Sessions' = CALCULATE(COUNTROWS(FactSessionCapacity), FactSessionCapacity[IsCancelled] = 1)
+		formatString: #,0
+
+	/// Core KPI: Total Attendance divided by Available Capacity.
+	measure 'Utilisation %' = DIVIDE([Total Attendance], [Available Capacity], 0)
+		formatString: 0.00%
+
+	/// DEMO MEASURE (BROKEN): Simulates joining attendance directly to sessions,
+	/// which repeats each session's capacity once per attendee row (massive double-counting).
+	measure 'Broken Capacity (Direct Join Demo)' =
+		SUMX(
+			FactAttendance,
+			LOOKUPVALUE(
+				FactSessionCapacity[AvailableCapacity],
+				FactSessionCapacity[SessionID],
+				FactAttendance[SessionID]
+			)
+		)
+		formatString: #,0
+
+	/// DEMO MEASURE (BROKEN): Artificially deflated utilisation caused by double-counted capacity.
+	measure 'Broken Utilisation % (Direct Join Demo)' =
+		DIVIDE([Total Attendance], [Broken Capacity (Direct Join Demo)], 0)
+		formatString: 0.00%
+
+	partition _Measures = m
+		mode: import
+		source =
+			let
+				Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t])
+			in
+				Source

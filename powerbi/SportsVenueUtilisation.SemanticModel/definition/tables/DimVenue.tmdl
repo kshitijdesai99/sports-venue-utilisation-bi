@@ -1,0 +1,35 @@
+table DimVenue
+
+	column VenueKey
+		dataType: int64
+		isKey
+		sourceColumn: VenueKey
+
+	column VenueID
+		dataType: string
+		sourceColumn: VenueID
+
+	column VenueName
+		dataType: string
+		sourceColumn: VenueName
+
+	column VenueType
+		dataType: string
+		sourceColumn: VenueType
+
+	column Suburb
+		dataType: string
+		sourceColumn: Suburb
+
+	column DefaultCapacity
+		dataType: int64
+		sourceColumn: DefaultCapacity
+
+	partition DimVenue = m
+		mode: import
+		source =
+			let
+				Source = Sql.Database("sql-sports-venue-kd01.database.windows.net", "sqldb-sports-venue"),
+				dw_DimVenue = Source{[Schema="dw",Item="DimVenue"]}[Data]
+			in
+				dw_DimVenue

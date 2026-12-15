@@ -1,0 +1,17 @@
+session_id,venue_id,program_name,session_date,start_time,capacity,status
+S001,V01,Swimming,2026-11-02,07:00,40,Completed
+S002,V01,Swimming,2026-11-04,07:00,40,Completed
+S003,V01,Aqua Fitness,2026-11-06,09:00,30,Completed
+S004,V01,Swimming,2026-11-09,07:00,40,Cancelled
+S005,V02,Basketball,2026-11-02,18:00,30,Completed
+S006,V02,Basketball,2026-11-05,18:00,30,Completed
+S007,V02,Volleyball,2026-11-08,16:00,24,Completed
+S008,V02,Basketball,2026-11-10,18:00,30,Completed
+S009,V03,Tennis,2026-11-03,17:00,16,Completed
+S010,V03,Tennis,2026-11-06,17:00,16,Completed
+S011,V03,Tennis,2026-11-09,17:00,16,Completed
+S012,V03,Tennis,2026-11-11,17:00,16,Cancelled
+S013,V04,HIIT Fitness,2026-11-03,06:30,20,Completed
+S014,V04,HIIT Fitness,2026-11-07,08:00,20,Completed
+S015,V05,Rowing,2026-11-04,06:00,25,Completed
+S016,V05,Rowing,2026-11-11,06:00,25,Completed
