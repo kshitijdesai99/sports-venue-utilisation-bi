@@ -1,0 +1,107 @@
+{
+  "label": "RUN_2_IDEMPOTENCY",
+  "summary": {
+    "RawAttendanceRows": 249,
+    "CleanAttendance": 245,
+    "TotalScheduledCapacity": 418,
+    "AvailableCapacity": 362,
+    "OverallUtilisationPct": 67.68
+  },
+  "by_venue": [
+    {
+      "VenueID": "V01",
+      "VenueName": "Adelaide Aquatic Centre",
+      "TotalSessions": 4,
+      "CancelledSessions": 1,
+      "AvailableCapacity": 110,
+      "TotalAttendance": 84,
+      "UtilisationPct": 76.36
+    },
+    {
+      "VenueID": "V02",
+      "VenueName": "Parklands Sports Arena",
+      "TotalSessions": 4,
+      "CancelledSessions": 0,
+      "AvailableCapacity": 114,
+      "TotalAttendance": 91,
+      "UtilisationPct": 79.82
+    },
+    {
+      "VenueID": "V03",
+      "VenueName": "Glenelg Tennis Hub",
+      "TotalSessions": 4,
+      "CancelledSessions": 1,
+      "AvailableCapacity": 48,
+      "TotalAttendance": 36,
+      "UtilisationPct": 75.0
+    },
+    {
+      "VenueID": "V04",
+      "VenueName": "Norwood Fitness Studio",
+      "TotalSessions": 2,
+      "CancelledSessions": 0,
+      "AvailableCapacity": 40,
+      "TotalAttendance": 34,
+      "UtilisationPct": 85.0
+    },
+    {
+      "VenueID": "V05",
+      "VenueName": "Port Adelaide Rowing Shed",
+      "TotalSessions": 2,
+      "CancelledSessions": 0,
+      "AvailableCapacity": 50,
+      "TotalAttendance": 0,
+      "UtilisationPct": 0.0
+    }
+  ],
+  "broken_direct_join": [
+    {
+      "VenueID": "V01",
+      "VenueName": "Adelaide Aquatic Centre",
+      "BrokenCapacity": 3120,
+      "ReportedAttendance": 84,
+      "BrokenUtilisationPct": 2.69
+    },
+    {
+      "VenueID": "V02",
+      "VenueName": "Parklands Sports Arena",
+      "BrokenCapacity": 2622,
+      "ReportedAttendance": 91,
+      "BrokenUtilisationPct": 3.47
+    },
+    {
+      "VenueID": "V03",
+      "VenueName": "Glenelg Tennis Hub",
+      "BrokenCapacity": 576,
+      "ReportedAttendance": 36,
+      "BrokenUtilisationPct": 6.25
+    },
+    {
+      "VenueID": "V04",
+      "VenueName": "Norwood Fitness Studio",
+      "BrokenCapacity": 680,
+      "ReportedAttendance": 34,
+      "BrokenUtilisationPct": 5.0
+    }
+  ],
+  "assertions": [
+    {
+      "TestName": "Test 1: Duplicate attendance rows deduplicated",
+      "MetricA": 249,
+      "MetricB": 245,
+      "Status": "PASS"
+    },
+    {
+      "TestName": "Test 2: Cancelled sessions excluded from capacity & attendance",
+      "MetricA": 0,
+      "MetricB": 0,
+      "Status": "PASS"
+    },
+    {
+      "TestName": "Test 3: Zero-attendance venue V05 preserved (50 cap, 0 att)",
+      "MetricA": 50,
+      "MetricB": 0,
+      "Status": "PASS"
+    }
+  ]
+}
